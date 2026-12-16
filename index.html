@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Quest</title>
+<meta name="claude:search" content="A blocky, video-game styled screen-time reward app for young children. Kids earn minutes of screen time by coloring and handwriting on paper, solving sums, building words, jumping rope, tying laces and playing ball, with a grown-up approving the physical activities. Each day starts with an opening balance; it includes a screen-time countdown, a two-a-day fizzy drink limit where each drink costs minutes and water wins them back, streaks, levels and a PIN-locked parent area. Similar to a chore chart or token economy reward system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika&family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#2a8cff,#0d1a3a);--sky2:light-dark(#8fd0ff,#24407a);--card:light-dark(#ffffff,#1c2a4d);--ink:light-dark(#121826,#f2f5ff);--soft:light-dark(#4f5a72,#b9c3e6);--sun:#ffc928;--tom:#ff5a4e;--sea:#18b5a8;--line:light-dark(#e3e8f4,#2c3f78);--bg:light-dark(#eef4ff,#0b1636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;min-height:48px;padding:8px 18px 12px;font-weight:800;box-shadow:inset 0 -5px 0 #0003}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 -2px 0 #0003}
+h1,h2,h3,.bank b,.clock,.q,.sec{font-family:"Lilita One",Nunito,sans-serif;font-weight:400!important;letter-spacing:.01em}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+h1,h2,h3{line-height:1.05;margin:0}
+.app{display:flex;flex-direction:column;min-height:100%;padding-bottom:92px}
+.hero{background:linear-gradient(180deg,var(--sky),var(--sky2));color:#fff;padding:20px max(16px,4vw) 26px;position:relative;overflow:hidden}
+.hero{padding-bottom:58px}.hero .hill{position:absolute;left:0;right:0;bottom:0;height:36px;background:repeating-linear-gradient(90deg,#0000 0 38px,#0002 38px 40px),linear-gradient(#5cc93b 0 12px,#3f9a28 12px 15px,#8a5a2b 15px)}
+.cube{position:absolute;opacity:.9}@media(max-width:640px){.cube,.cloud{display:none}}.cloud{position:absolute;background:#fff;opacity:.75;height:22px;box-shadow:22px -16px 0 #fff,44px 0 0 #fff}
+.hrow{display:flex;gap:16px;align-items:center;max-width:1100px;margin:0 auto;position:relative;flex-wrap:wrap}
+.masc{width:clamp(110px,24vw,170px);flex:none}
+.masc.bounce{animation:bo .7s ease}
+@keyframes bo{30%{transform:translateY(-22px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.hi{flex:1 1 220px}
+.hi h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+.hi p{margin:4px 0 10px;font-size:18px;opacity:.95}
+.bank{background:#fff;color:#14213d;border-radius:12px;border:3px solid #14213d;padding:12px 20px;display:inline-flex;align-items:baseline;gap:8px;box-shadow:0 6px 0 #0002}
+.bank b{font-size:clamp(40px,8vw,56px);line-height:1;color:#e8590c}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#ffffff2e;border-radius:99px;padding:4px 12px;font-weight:700;font-size:15px}
+.lvl{height:12px;background:#ffffff40;border-radius:99px;overflow:hidden;margin-top:10px;max-width:340px}
+.lvl i{display:block;height:100%;background:var(--sun);border-radius:99px}
+main{max-width:1100px;width:100%;margin:0 auto;padding:18px max(16px,4vw)}
+.view[hidden]{display:none}
+.sec{font-size:clamp(26px,5vw,34px);font-weight:800;margin:6px 0 4px}
+.sub{color:var(--soft);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.act{background:var(--card);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;text-align:left;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);min-height:110px}
+.act svg{width:64px;height:64px;flex:none}
+.act h3{font-size:22px}
+.act span{display:block;color:var(--soft);font-weight:500;font-size:15px}
+.act .m{display:inline-block;background:var(--sun);color:#14213d;border-radius:99px;padding:0 10px;margin-top:4px;font-weight:800;font-size:15px}
+.act.done .m{background:var(--line);color:var(--soft)}
+.tag{font-size:14px;font-weight:700;color:var(--sea)}
+.wait{background:light-dark(#fff4d1,#3b3412);border-radius:20px;padding:12px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wait p{margin:0;flex:1 1 200px}
+.y{background:var(--sun);color:#14213d}
+.r{background:var(--tom);color:#fff}
+.s{background:var(--sea);color:#fff}
+.g{background:var(--line);color:var(--ink)}
+.big{font-size:22px;min-height:64px;border-radius:22px;padding:10px 26px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:0 -4px 16px #0002;padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
+nav button{background:none;border-radius:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:15px;color:var(--soft)}
+nav button svg{width:30px;height:30px}
+nav button[aria-current=page]{color:var(--ink);background:light-dark(#fff6d6,#26386d)}
+.panel{background:var(--card);border-radius:12px;border:3px solid var(--line);padding:20px;box-shadow:0 5px 0 var(--line);margin-bottom:16px}
+.timer{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.clock{font-size:clamp(56px,14vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cans{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.cans svg{width:90px;height:150px}
+.stop{background:var(--tom);color:#fff;border-radius:22px;padding:14px 18px;text-align:center;font-size:20px;font-weight:700}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar div{height:18px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.bar i.c{background:var(--tom)}
+.ov{position:fixed;inset:0;background:#0b163699;display:flex;align-items:center;justify-content:center;padding:12px;z-index:10}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);border-radius:28px;padding:20px;width:min(640px,100%);max-height:100%;overflow:auto;position:relative}
+.sheet h2{font-size:clamp(28px,6vw,36px);font-weight:800;margin-right:56px}
+.x{position:absolute;top:12px;right:12px;width:48px;padding:0;background:var(--line);font-size:26px}
+.pal{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.pal button{width:48px;height:48px;padding:0;border-radius:50%;border:4px solid transparent}
+.pal button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.12)}
+.paper{background:#fff;color:#14213d;border:3px solid #14213d;border-radius:10px;padding:12px 16px;margin:10px 0}
+.ph{margin:6px 0 0;font-weight:800;font-size:15px;color:#4f5a72}
+.lined{font:34px/1.6 Andika,'Comic Sans MS',sans-serif;padding:4px 6px 0;background:linear-gradient(#7aa7e0,#7aa7e0) 0 14%/100% 2px no-repeat,repeating-linear-gradient(90deg,#7aa7e0 0 8px,#0000 8px 14px) 0 46%/100% 2px no-repeat,linear-gradient(#e06b6b,#e06b6b) 0 79%/100% 2px no-repeat;white-space:pre-wrap;overflow-wrap:anywhere}
+.tips{margin:8px 0;padding-left:22px}.tips.big{font-size:19px}
+.cwrap{position:relative;width:100%;max-width:520px;margin:8px auto;aspect-ratio:1;background:#fff;border:3px solid #14213d;border-radius:10px;overflow:hidden}
+.cwrap.w{aspect-ratio:2;max-width:640px}
+.cwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#paint{touch-action:none;cursor:crosshair}#lines,#guide{pointer-events:none}
+.tools button{min-height:44px;padding:4px 14px 8px;font-size:15px}.tools button[aria-pressed=true]{background:var(--sun);color:#14213d}
+.meter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px;margin:0 auto}
+.meter span{font-size:14px;color:var(--soft)}.mb{height:14px;background:var(--line);border-radius:99px;overflow:hidden}.mb i{display:block;height:100%;width:0;background:var(--sea)}
+.cmsg{text-align:center;font-weight:800;font-size:18px;min-height:2.6em;margin:6px 0}
+.q{font-size:clamp(44px,12vw,72px);font-weight:800;text-align:center;margin:10px 0;letter-spacing:.04em}
+.ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ch button{font-size:34px;min-height:84px;background:var(--line)}
+.ch button.ok{background:var(--sea);color:#fff}.ch button.no{background:var(--tom);color:#fff}
+.prog{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.prog i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.prog i.ok{background:var(--sea)}.prog i.no{background:var(--tom)}
+.dots{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:300px;margin:0 auto}
+.keys button{font-size:28px;min-height:64px;background:var(--line)}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.spk{background:var(--line);min-height:44px;padding:4px 14px;font-size:15px}
+label{font-weight:700}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 10px;width:100%}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.note{font-size:14px;color:var(--soft)}
+.cf{position:fixed;top:-20px;width:12px;height:18px;z-index:20;pointer-events:none;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:18px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+  <div class="cloud" style="top:26px;left:8%;width:40px"></div><div class="cloud" style="top:60px;right:30%;width:50px"></div>
+  <svg class="cube" viewBox="0 0 40 44" style="width:44px;top:22px;right:6%" aria-hidden="true"><path d="M20 2 38 12 20 22 2 12Z" fill="#7bd34a"/><path d="M2 12 20 22V42L2 32Z" fill="#8a5a2b"/><path d="M38 12 20 22V42L38 32Z" fill="#6b4420"/></svg>
+  <svg class="cube" viewBox="0 0 40 44" style="width:30px;top:84px;right:14%" aria-hidden="true"><path d="M20 2 38 12 20 22 2 12Z" fill="#ffd84d"/><path d="M2 12 20 22V42L2 32Z" fill="#f0a500"/><path d="M38 12 20 22V42L38 32Z" fill="#c98a00"/></svg>
+  <div class="hill"></div>
+  <div class="hrow">
+    <svg class="masc" id="masc" viewBox="0 0 160 220" aria-hidden="true">
+      <ellipse cx="80" cy="212" rx="52" ry="7" fill="#0003"/>
+      <rect x="45" y="146" width="33" height="60" fill="#23395b"/><rect x="82" y="146" width="33" height="60" fill="#1b2d49"/>
+      <rect x="45" y="196" width="33" height="10" fill="#14213d"/><rect x="82" y="196" width="33" height="10" fill="#14213d"/>
+      <rect x="18" y="86" width="24" height="62" fill="#f2b48a"/><rect x="118" y="86" width="24" height="62" fill="#d99868"/>
+      <rect x="42" y="84" width="76" height="64" fill="#e63946"/><rect x="42" y="84" width="76" height="8" fill="#ff6b74"/><rect x="104" y="84" width="14" height="64" fill="#0002"/>
+      <path d="M80 98 l6 12 13 2 -10 9 3 13 -12 -7 -12 7 3 -13 -10 -9 13 -2z" fill="#ffc928"/>
+      <rect x="47" y="26" width="66" height="58" rx="4" fill="#f2b48a"/><rect x="99" y="26" width="14" height="58" fill="#0001"/>
+      <rect x="43" y="18" width="74" height="16" rx="3" fill="#ff7a1a"/><rect x="43" y="30" width="96" height="8" rx="2" fill="#e05f00"/>
+      <rect x="62" y="48" width="9" height="13" fill="#14213d"/><rect x="89" y="48" width="9" height="13" fill="#14213d"/>
+      <rect x="64" y="49" width="3" height="4" fill="#fff"/><rect x="91" y="49" width="3" height="4" fill="#fff"/>
+      <path d="M66 68 h28 v4 h-4 v4 h-20 v-4 h-4z" fill="#14213d"/>
+      <g id="crown" display="none"><path d="M50 18 V2 L62 10 L80 0 L98 10 L110 2 V18Z" fill="#ffc928" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/><rect x="76" y="8" width="8" height="8" fill="#18b5a8"/></g>
+    </svg>
+    <div class="hi">
+      <h1 id="hello">Hi, Superstar!</h1>
+      <p id="lvlt">Level 1 · Rookie</p>
+      <div class="bank" aria-live="polite"><b id="bankn">0</b><span>minutes of screen time saved</span></div>
+      <div class="lvl" aria-hidden="true"><i id="lvlb" style="width:0%"></i></div>
+      <div class="chips"><span class="chip" id="streak">Streak: 0 days</span><span class="chip" id="todayc">Today: 0 min earned</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="v-earn">
+    <h2 class="sec">Earn screen time</h2>
+    <p class="sub">Pick an activity. Every one gets you minutes!</p>
+    <div id="pend"></div>
+    <div class="grid" id="acts"></div>
+  </section>
+
+  <section class="view" id="v-screen" hidden>
+    <h2 class="sec">Screen time</h2>
+    <p class="sub">Spend the minutes you earned. Tell a grown-up when you start.</p>
+    <div class="panel timer" id="tpanel"></div>
+    <p class="note">The app counts the time. A grown-up switches the screen off when the bell rings.</p>
+  </section>
+
+  <section class="view" id="v-drinks" hidden>
+    <h2 class="sec">Fizzy drinks</h2>
+    <p class="sub">Only 2 Cokes a day, and each one costs screen time. Water wins it back!</p>
+    <div class="panel" id="dpanel"></div>
+  </section>
+
+  <section class="view" id="v-parent" hidden>
+    <h2 class="sec">Grown-ups</h2>
+    <div id="ppanel"></div>
+  </section>
+</main>
+
+<nav aria-label="Main">
+  <button data-v="earn" aria-current="page"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="currentColor"/></svg>Earn</button>
+  <button data-v="screen"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 28h10M16 23v5" stroke="currentColor" stroke-width="3"/></svg>Screen</button>
+  <button data-v="drinks"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 6h14l-1 22H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M10 13h12" stroke="currentColor" stroke-width="3"/></svg>Drinks</button>
+  <button data-v="parent"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="14" rx="3" fill="currentColor"/><path d="M11 14v-4a5 5 0 0110 0v4" fill="none" stroke="currentColor" stroke-width="3"/></svg>Grown-ups</button>
+</nav>
+</div>
+
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="x" id="xbtn" aria-label="Close">×</button><div id="sheet"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
+const COKE_LIMIT=2,UNL=1e9;
+const LEVELS=['Newbie','Block Builder','Obby Runner','Explorer','Pro Builder','Champion','Legend','Master Builder'];
+
+const ICON={
+ color:'<svg viewBox="0 0 48 48"><g transform="rotate(-35 24 24)"><rect x="6" y="18" width="30" height="12" rx="3" fill="#ff5a4e"/><rect x="12" y="18" width="4" height="12" fill="#c23a2f"/><path d="M36 18l8 6-8 6z" fill="#f5c9a0"/><path d="M41 22l3 2-3 2z" fill="#ff5a4e"/></g></svg>',
+ math:'<svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" rx="8" fill="#2f7df6"/><text x="24" y="32" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Lilita One,sans-serif">2+3</text></svg>',
+ words:'<svg viewBox="0 0 48 48"><rect x="3" y="12" width="20" height="24" rx="5" fill="#ffc928"/><rect x="25" y="12" width="20" height="24" rx="5" fill="#18b5a8"/><text x="13" y="31" text-anchor="middle" font-size="18" font-weight="800" fill="#14213d" font-family="Lilita One,sans-serif">A</text><text x="35" y="31" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Lilita One,sans-serif">b</text></svg>',
+ rope:'<svg viewBox="0 0 48 48"><path d="M10 14 Q24 56 38 14" fill="none" stroke="#ff5a4e" stroke-width="3"/><rect x="6" y="4" width="8" height="13" rx="4" fill="#2f7df6"/><rect x="34" y="4" width="8" height="13" rx="4" fill="#2f7df6"/></svg>',
+ laces:'<svg viewBox="0 0 48 48"><path d="M6 34 V22 Q6 16 14 16 L22 16 Q26 26 40 28 Q46 30 44 38 L6 38Z" fill="#2f7df6"/><rect x="5" y="37" width="40" height="5" rx="2" fill="#14213d"/><path d="M14 20 l8 4 M14 26 l8 -4" stroke="#fff" stroke-width="2"/><path d="M22 18 q-8 -10 -2 -12 q4 0 2 12 q6 -10 10 -8 q2 4 -10 8" fill="none" stroke="#ffc928" stroke-width="2.5"/></svg>',
+ ball:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ff8a1f"/><path d="M5 24h38M24 5v38M10 11q10 13 0 26M38 11q-10 13 0 26" fill="none" stroke="#14213d" stroke-width="2.5"/></svg>',
+ read:'<svg viewBox="0 0 48 48"><path d="M4 10 Q14 6 24 12 V40 Q14 34 4 38Z" fill="#18b5a8"/><path d="M44 10 Q34 6 24 12 V40 Q34 34 44 38Z" fill="#2f7df6"/><path d="M9 17q6-2 11 1M9 23q6-2 11 1M28 18q5-3 11-1M28 24q5-3 11-1" stroke="#fff" stroke-width="2" fill="none"/></svg>',
+ write:'<svg viewBox="0 0 48 48"><rect x="3" y="8" width="42" height="32" rx="3" fill="#fff" stroke="#14213d" stroke-width="2"/><path d="M6 16h36M6 32h36" stroke="#7aa7e0" stroke-width="2"/><path d="M6 24h36" stroke="#7aa7e0" stroke-width="2" stroke-dasharray="4 3"/><text x="17" y="31" font-size="17" font-family="Andika,sans-serif" fill="#1e3a8a" text-anchor="middle">Aa</text><g transform="rotate(35 36 22)"><rect x="32" y="4" width="8" height="24" fill="#ffc928"/><path d="M32 28h8l-4 8z" fill="#f5c9a0"/><rect x="32" y="2" width="8" height="5" fill="#ff7ac6"/></g></svg>',
+ pcolor:'<svg viewBox="0 0 48 48"><rect x="6" y="3" width="30" height="42" rx="2" fill="#fff" stroke="#14213d" stroke-width="2"/><circle cx="21" cy="17" r="7" fill="#ffc928" stroke="#14213d" stroke-width="1.5"/><path d="M21 24v14M21 32q-6-4-8 0M21 30q6-4 8 0" fill="none" stroke="#14213d" stroke-width="1.5"/><g transform="rotate(35 38 28)"><rect x="35" y="12" width="8" height="24" fill="#2f7df6"/><path d="M35 36h8l-4 7z" fill="#f5c9a0"/></g></svg>',
+ pwrite:'<svg viewBox="0 0 48 48"><rect x="6" y="3" width="32" height="42" rx="2" fill="#fff" stroke="#14213d" stroke-width="2"/><path d="M10 15h24M10 25h24M10 35h24" stroke="#7aa7e0" stroke-width="1.5"/><path d="M11 14q2-6 4 0t4 0 4 0 4 0M11 24q2-6 4 0t4 0 4 0" fill="none" stroke="#1e3a8a" stroke-width="2"/><g transform="rotate(35 40 28)"><rect x="37" y="11" width="7" height="24" fill="#ff8a1f"/><path d="M37 35h7l-3.5 6z" fill="#f5c9a0"/></g></svg>',
+ tidy:'<svg viewBox="0 0 48 48"><rect x="6" y="22" width="36" height="20" rx="4" fill="#ff5a4e"/><rect x="4" y="18" width="40" height="7" rx="3" fill="#c23a2f"/><circle cx="16" cy="14" r="6" fill="#ffc928"/><rect x="26" y="6" width="10" height="13" rx="2" fill="#2f7df6"/></svg>'
+};
+const ACTS=[
+ {id:'pcolor',name:'Coloring',kind:'parent',say:'Color a page in your activity book. Stay inside the lines!',check:'Whole picture colored, 3 or more colors, stays inside the lines.'},
+ {id:'pwrite',name:'Handwriting',kind:'parent',say:'Do a writing page in your activity book, in your neatest writing.',check:'Letters sit on the line, right size, finger spaces between words, neat.'},
+ {id:'rope',name:'Jump rope',kind:'parent',count:25,say:'Jump rope 25 times. Tap the big button for every jump.'},
+ {id:'laces',name:'Tie my laces',kind:'parent',say:'Tie both of your shoes all by yourself.'},
+ {id:'ball',name:'Play ball',kind:'parent',timer:15,say:'Play ball outside for 15 minutes.'},
+ {id:'math',name:'Number fun',kind:'app',say:'Answer 10 sums. Get 7 right to win.'},
+ {id:'words',name:'Word builder',kind:'app',say:'Find the missing letter in 8 words. Get 6 right to win.'},
+ {id:'read',name:'Read a book',kind:'parent',say:'Read a book with a grown-up.'},
+ {id:'tidy',name:'Tidy up',kind:'parent',say:'Put your toys away.'}
+];
+const DEF={v:3,u:0,name:'Superstar',pin:'1234',bank:60,life:0,timer:null,pending:[],days:{},
+ set:{min:{color:30,write:30,pcolor:30,pwrite:30,rope:30,laces:30,ball:30,math:10,words:10,read:10,tidy:5},perAct:2,cap:120,max:180,water:2,waterMax:3,fizz:5,open:60,pen:30,back:15}};
+
+let S=JSON.parse(JSON.stringify(DEF));
+const merge=d=>{const o=JSON.parse(JSON.stringify(DEF));Object.assign(o,d||{});o.set=Object.assign(JSON.parse(JSON.stringify(DEF.set)),d?.set||{});o.set.min=Object.assign({},DEF.set.min,d?.set?.min||{});if((o.v||1)<2){if(o.set.waterMax===4)o.set.waterMax=3;o.v=2}if(o.v<3){const m=o.set.min;[['color',10],['rope',15],['laces',15],['ball',15]].forEach(([k,old])=>{if(m[k]===old)m[k]=30});if(o.set.cap===90)o.set.cap=120;if(o.set.max===120)o.set.max=180;o.v=3}return o};
+try{const raw=localStorage.getItem('startime');if(raw)S=merge(JSON.parse(raw))}catch(e){}
+
+let db=null,docRef=null,dbReady=false,writing=false,dirty=false,wt=null,tts,unlocked=false;
+const save=()=>{S.u=Date.now();try{localStorage.setItem('startime',JSON.stringify(S))}catch(e){}if(dbReady){dirty=true;clearTimeout(wt);wt=setTimeout(flush,700)}};
+const flush=async()=>{if(!dbReady||writing||!dirty)return;writing=true;dirty=false;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){dirty=true}writing=false;if(dirty)wt=setTimeout(flush,1500)};
+
+const day=(k=today())=>S.days[k]||(S.days[k]={coke:0,water:0,earned:0,log:[]});
+const prune=()=>{const keep=new Set([...Array(21)].map((_,i)=>daysAgo(i)));for(const k in S.days)if(!keep.has(k))delete S.days[k]};
+const timesToday=a=>day().log.filter(l=>l.a===a).length;
+const level=()=>{const l=Math.floor(S.life/60);return{n:l+1,t:LEVELS[Math.min(l,LEVELS.length-1)],p:(S.life%60)/60*100}};
+const streak=()=>{let n=0,i=day().earned>0?0:1;while(S.days[daysAgo(i)]?.earned>0){n++;i++}return n};
+
+function rollover(){
+  const t=today();
+  if(S.last&&S.last!==t){
+    const y=S.days[daysAgo(1)];
+    const d=day();
+    if(!d.opened){d.opened=1;S.bank=Math.min(UNL,S.set.open);d.log.push({a:'open',m:S.set.open,t:Date.now(),l:'Good morning! Opening balance'})}
+    if(S.last===daysAgo(1)&&y&&y.coke<COKE_LIMIT&&!d.fizzDone){
+      d.fizzDone=1;addMins(S.set.fizz,'fizz','Fizz champ bonus');
+      setTimeout(()=>{toast('Fizz champ! Yesterday you had fewer than 2 Cokes. +'+S.set.fizz+' minutes!');party()},600);
+    }
+  }
+  S.last=t;prune();
+}
+function drinkCoke(){const d=day();d.coke++;const take=Math.min(S.bank,S.set.pen);S.bank-=take;d.owed=(d.owed||0)+take;d.log.push({a:'coke',m:-take,t:Date.now(),l:'Drank a Coke'});return take}
+function addMins(m,a,label){
+  S.bank=Math.min(UNL,S.bank+m);S.life+=m;const d=day();d.earned+=m;d.log.push({a,m,t:Date.now(),l:label});
+}
+
+/* ---------- render ---------- */
+function hero(){
+  $('#hello').textContent='Hi, '+S.name+'!';
+  const L=level();$('#lvlt').textContent='Level '+L.n+' · '+L.t;$('#lvlb').style.width=L.p+'%';
+  $('#crown').setAttribute('display',L.n<3?'none':'inline');
+  $('#bankn').textContent=S.bank;
+  const st=streak();$('#streak').textContent='Streak: '+st+(st===1?' day':' days');
+  $('#todayc').textContent='Today: '+day().earned+' min earned';
+}
+function earn(){
+  const pend=S.pending;
+  $('#pend').innerHTML=pend.length?'<div class="wait"><p><b>Waiting for a grown-up to check:</b> '+pend.map(p=>esc(ACTS.find(a=>a.id===p.a)?.name||p.a)).join(', ')+'</p><button class="y" id="chk">Grown-up: check it</button></div>':'';
+  $('#acts').innerHTML=ACTS.map(a=>{
+    const n=timesToday(a.id)+pend.filter(p=>p.a===a.id).length,full=false;
+    return '<button class="act'+(full?' done':'')+'" data-a="'+a.id+'">'+ICON[a.id]+'<div><h3>'+a.name+'</h3><span class="tag">'+(a.kind==='app'?'Play in the app':'A grown-up checks')+'</span><span class="m">+'+S.set.min[a.id]+' min</span>'+(n?'<span class="tag">Done '+n+(n===1?' time':' times')+' today</span>':'')+'</div></button>';
+  }).join('');
+}
+function screen(){
+  const p=$('#tpanel');
+  if(S.timer){
+    const left=Math.max(0,S.timer.ends-Date.now());
+    const mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);
+    p.innerHTML='<p style="margin:0;font-weight:700">Screen time is on!</p><div class="clock" id="clock">'+mm+':'+String(ss).padStart(2,'0')+'</div><div class="row"><button class="r big" id="tstop">Stop now and save the rest</button></div>';
+  }else{
+    const opts=[5,10,15,20,30];
+    p.innerHTML='<div class="clock">'+S.bank+' min</div><p style="margin:0">How many minutes do you want to use?</p><div class="row">'+opts.map(o=>'<button class="y big" data-t="'+o+'"'+(S.bank<o?' disabled':'')+'>'+o+' min</button>').join('')+'</div>'+(S.bank<5?'<p>You need more minutes. Go to <b>Earn</b> and do an activity!</p>':'');
+  }
+}
+const can=(full,i)=>'<svg viewBox="0 0 90 150" role="img" aria-label="Coke '+(i+1)+(full?' still available':' used')+'"><ellipse cx="45" cy="142" rx="30" ry="6" fill="#0002"/><rect x="12" y="14" width="66" height="124" rx="14" fill="'+(full?'#e0201b':'#c9ced8')+'"/><rect x="18" y="8" width="54" height="12" rx="5" fill="#b8bec9"/><rect x="18" y="130" width="54" height="10" rx="4" fill="#b8bec9"/><rect x="20" y="22" width="9" height="104" rx="4" fill="#ffffff55"/><path d="M14 62 Q45 82 76 62 V86 Q45 106 14 86Z" fill="#fff'+(full?'':'8')+'"/>'+(full?'':'<path d="M28 40 L62 112 M62 40 L28 112" stroke="#14213d" stroke-width="6" stroke-linecap="round"/>')+'</svg>';
+function drinks(){
+  const d=day(),left=COKE_LIMIT-d.coke;
+  const wk=[...Array(7)].map((_,i)=>daysAgo(6-i));
+  $('#dpanel').innerHTML='<h3 style="font-size:24px">Cokes left today: '+Math.max(0,left)+' of '+COKE_LIMIT+'</h3><p style="margin:4px 0">Every Coke costs <b>'+S.set.pen+' minutes</b> of screen time.</p><div class="cans">'+[0,1].map(i=>can(i>=d.coke,i)).join('')+'</div>'+
+   (left>0?'<div class="row"><button class="r big" id="coke">I had a Coke (−'+S.set.pen+' min)</button></div>':'<div class="stop">That’s all the Coke for today! Have water or milk instead.</div>')+
+   '<hr style="border:0;border-top:2px solid var(--line);margin:20px 0"><h3 style="font-size:24px">Water power</h3>'+(d.owed>0?'<div class="wait" style="margin:8px 0"><p style="font-size:19px">You lost <b>'+d.owed+' minutes</b> to Coke. Drink a glass of water to win <b>'+Math.min(d.owed,S.set.back)+' minutes</b> back!</p></div>':'<p style="margin:4px 0 10px">Drink a glass of water and earn <b>+'+S.set.water+' min</b>.</p>')+'<p class="note" style="margin:0 0 10px">Up to '+S.set.waterMax+' glasses a day count.</p>'+
+   '<div class="row" style="justify-content:flex-start;align-items:center"><button class="s big" id="water"'+(d.water>=S.set.waterMax?' disabled':'')+'>I drank water</button><b>'+d.water+' of '+S.set.waterMax+' glasses</b></div>'+
+   '<p class="note">Fewer than 2 Cokes today? Tomorrow you get a <b>+'+S.set.fizz+' min Fizz champ bonus</b>.</p>'+
+   '<h3 style="font-size:22px;margin-top:16px">This week</h3><div class="bars">'+wk.map(k=>{const x=S.days[k]||{coke:0};const dt=new Date(k+'T12:00');return '<div class="bar"><span>'+dt.toLocaleDateString(undefined,{weekday:'short'})+'</span><div><i class="c" style="width:'+Math.min(100,x.coke/COKE_LIMIT*100)+'%"></i></div><span>'+x.coke+' Coke'+(x.coke===1?'':'s')+'</span></div>'}).join('')+'</div>';
+}
+function parent(){
+  const p=$('#ppanel');
+  if(!unlocked){p.innerHTML='<div class="panel"><p style="margin-top:0">This part is for grown-ups. Approve activities, fix mistakes and change the rules.</p><button class="y big" id="unlock">Enter grown-up PIN</button>'+(S.pin==='1234'?'<p class="note">The starting PIN is 1234. Change it once you’re in.</p>':'')+'</div>';return}
+  const wk=[...Array(7)].map((_,i)=>daysAgo(6-i));
+  const maxE=Math.max(60,...wk.map(k=>S.days[k]?.earned||0));
+  const log=day().log.slice().reverse();
+  p.innerHTML=
+  '<div class="panel"><h3 style="font-size:24px">Waiting for approval</h3>'+(S.pending.length?S.pending.map(x=>{const a=ACTS.find(a=>a.id===x.a);return '<div class="wait" style="margin:10px 0 0"><p><b>'+esc(a?.name||x.a)+'</b> · '+new Date(x.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · +'+S.set.min[x.a]+' min'+(a?.check?'<br><span class="note">Check: '+esc(a.check)+'</span>':'')+'</p><button class="s" data-ok="'+x.id+'">Approve</button><button class="g" data-no="'+x.id+'">Not yet</button></div>'}).join(''):'<p class="note">Nothing waiting.</p>')+'</div>'+
+  '<div class="panel"><h3 style="font-size:24px">Today</h3><p style="margin:4px 0">Bank: <b>'+S.bank+' min</b> · Earned today: <b>'+day().earned+' min</b> · Cokes: <b>'+day().coke+' of '+COKE_LIMIT+'</b></p><div class="row" style="justify-content:flex-start"><button class="y" data-adj="5">+5 min</button><button class="g" data-adj="-5">−5 min</button><button class="g" id="ucoke"'+(day().coke?'':' disabled')+'>Undo a Coke</button><button class="r" id="pcoke"'+(day().coke>=COKE_LIMIT?' disabled':'')+'>Log a Coke</button></div>'+
+   (log.length?'<ul style="margin:12px 0 0;padding-left:20px">'+log.slice(0,10).map(l=>'<li>'+new Date(l.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · '+esc(l.l||l.a)+' · '+(l.m>0?'+':'')+l.m+' min</li>').join('')+'</ul>':'')+'</div>'+
+  '<div class="panel"><h3 style="font-size:24px">Last 7 days</h3><div class="bars">'+wk.map(k=>{const x=S.days[k]||{earned:0,coke:0};const dt=new Date(k+'T12:00');return '<div class="bar"><span>'+dt.toLocaleDateString(undefined,{weekday:'short'})+'</span><div><i style="width:'+(x.earned/maxE*100)+'%"></i></div><span>'+x.earned+' min</span></div>'}).join('')+'</div><p class="note">Yellow: minutes earned. Coke counts are on the Drinks tab.</p></div>'+
+  '<div class="panel"><h3 style="font-size:24px">Rules</h3><div class="set">'+
+   '<label>Child’s name<input id="s-name" value="'+esc(S.name)+'" maxlength="20"></label>'+
+   ACTS.map(a=>'<label>'+a.name+' (min)<input id="s-'+a.id+'" type="number" min="0" max="60" value="'+S.set.min[a.id]+'"></label>').join('')+
+   '<label>Minutes per glass of water<input id="s-water" type="number" min="0" max="10" value="'+S.set.water+'"></label>'+
+   '<label>Morning opening balance (min)<input id="s-open" type="number" min="0" max="240" value="'+S.set.open+'"></label>'+
+   '<label>Coke penalty (min)<input id="s-pen" type="number" min="0" max="120" value="'+S.set.pen+'"></label>'+
+   '<label>Glasses of water that count per day<input id="s-waterMax" type="number" min="0" max="10" value="'+S.set.waterMax+'"></label>'+
+   '<label>Water wins back (min per glass)<input id="s-back" type="number" min="0" max="120" value="'+S.set.back+'"></label>'+
+   '<label>Fizz champ bonus (min)<input id="s-fizz" type="number" min="0" max="30" value="'+S.set.fizz+'"></label>'+
+   '<label>New PIN (4 digits)<input id="s-pin" inputmode="numeric" maxlength="4" placeholder="Leave blank to keep"></label>'+
+  '</div><p class="note">The Coke limit is fixed at 2 a day. Each morning the bank resets to the opening balance (leftover minutes don’t carry over). Water wins back minutes lost to Coke.</p><div class="row" style="justify-content:flex-start"><button class="y big" id="ssave">Save rules</button><button class="g big" id="lock">Lock</button></div></div>';
+}
+function render(){hero();earn();screen();drinks();parent();
+  if(tts===null)document.querySelectorAll('.spk').forEach(b=>b.hidden=true)}
+
+/* ---------- helpers ---------- */
+let tt=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let ac=null;
+function chime(notes=[523,659,784,1047]){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.0001,ac.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.12+.35);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.4)})}catch(e){}}
+function party(){
+  const m=$('#masc');m.classList.remove('bounce');void m.offsetWidth;m.classList.add('bounce');chime();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cs=['#ffc928','#ff5a4e','#18b5a8','#2f7df6','#ff8a1f','#fff'];
+  for(let i=0;i<40;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%cs.length];s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}
+}
+function say(t){if(!tts)return;tts.speak(t).catch(()=>{})}
+const spk=t=>'<button class="spk" data-say="'+esc(t)+'">Read it to me</button>';
+
+let lastFocus=null;
+function open(html){lastFocus=document.activeElement;$('#sheet').innerHTML=html;$('#ov').hidden=false;if(tts===null)document.querySelectorAll('#sheet .spk').forEach(b=>b.hidden=true);$('#xbtn').focus()}
+function close(){$('#ov').hidden=true;$('#sheet').innerHTML='';game=null;clearInterval(bt);lastFocus?.focus?.()}
+
+function award(a){
+  const d=day(),room=UNL-d.earned;
+  let m=Math.min(S.set.min[a],Math.max(0,room));
+  const name=ACTS.find(x=>x.id===a).name;
+  if(m<=0){save();render();return 'You did it! You already earned the most minutes for today, so this one is just for fun.'}
+  addMins(m,a,name);
+  save();render();party();
+  return 'Awesome! You earned '+m+' minutes!';
+}
+function winView(msg){
+  $('#sheet').innerHTML='<h2 id="sht">Yay!</h2><p style="font-size:24px;font-weight:700">'+esc(msg)+'</p><div class="row"><button class="y big" id="xbtn2">Back to activities</button></div>';say(msg);
+}
+
+/* ---------- PIN ---------- */
+let pinCb=null,pinVal='';
+function askPin(cb,why){
+  pinCb=cb;pinVal='';
+  open('<h2 id="sht">Grown-up PIN</h2><p>'+esc(why)+'</p><div class="dots" id="dots">'+'<i></i>'.repeat(4)+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button data-k="'+k+'" aria-label="'+(k==='⌫'?'Delete':k)+'">'+k+'</button>').join('')+'</div>');
+}
+function pinKey(k){
+  if(k==='⌫')pinVal=pinVal.slice(0,-1);else if(pinVal.length<4)pinVal+=k;
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('f',i<pinVal.length));
+  if(pinVal.length===4){
+    if(pinVal===S.pin){const cb=pinCb;close();cb()}
+    else{const d=$('#dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');pinVal='';setTimeout(()=>document.querySelectorAll('#dots i').forEach(i=>i.classList.remove('f')),300)}
+  }
+}
+
+/* ---------- games ---------- */
+let game=null,bt=null;
+const mathQ=()=>{let a,b,o,ans;if(Math.random()<.55){a=1+Math.floor(Math.random()*10);b=1+Math.floor(Math.random()*10);o='+';ans=a+b}else{a=5+Math.floor(Math.random()*11);b=1+Math.floor(Math.random()*a);o='−';ans=a-b}
+  const ch=new Set([ans]);while(ch.size<3){const v=ans+[-3,-2,-1,1,2,3][Math.floor(Math.random()*6)];if(v>=0)ch.add(v)}
+  return{q:a+' '+o+' '+b+' = ?',ans:String(ans),ch:[...ch].sort(()=>Math.random()-.5).map(String),sayq:a+(o==='+'?' plus ':' minus ')+b}};
+const WORDS=['cat','dog','sun','pig','bed','hat','fox','cup','bus','hen','fish','frog','duck','ship','jump','milk','tree','cake','bike','star','ball','book','rain','boat','shoe'];
+const wordQ=()=>{const w=WORDS[Math.floor(Math.random()*WORDS.length)];const i=Math.floor(Math.random()*w.length);const ans=w[i];
+  const pool='abcdefghijklmnoprstuw'.split('').filter(c=>c!==ans);const ch=new Set([ans]);while(ch.size<3)ch.add(pool[Math.floor(Math.random()*pool.length)]);
+  return{q:w.slice(0,i)+'_'+w.slice(i+1),ans,ch:[...ch].sort(()=>Math.random()-.5),sayq:w,word:w}};
+function startQuiz(t){game={t,i:0,ok:0,n:t==='math'?10:8,need:t==='math'?7:6,res:[]};nextQ()}
+function nextQ(){
+  const g=game;if(!g)return;
+  if(g.i>=g.n){
+    if(g.ok>=g.need)winView(award(g.t));
+    else $('#sheet').innerHTML='<h2 id="sht">So close!</h2><p style="font-size:22px">You got '+g.ok+' of '+g.n+'. You need '+g.need+' to win. Want to try again?</p><div class="row"><button class="y big" data-a="'+g.t+'">Try again</button></div>';
+    return;
+  }
+  g.cur=g.t==='math'?mathQ():wordQ();
+  const title=g.t==='math'?'Number fun':'Word builder';
+  $('#sheet').innerHTML='<h2 id="sht">'+title+'</h2><div class="prog">'+[...Array(g.n)].map((_,i)=>'<i class="'+(g.res[i]||'')+'"></i>').join('')+'</div>'+(g.t==='words'?'<p style="text-align:center;margin:6px 0">Which letter is missing? '+spk(g.cur.word)+'</p>':'')+'<div class="q" aria-live="polite">'+esc(g.cur.q)+'</div><div class="ch">'+g.cur.ch.map(c=>'<button data-ans="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>';
+  if(tts===null)document.querySelectorAll('#sheet .spk').forEach(b=>b.hidden=true);
+  if(g.t==='words')say(g.cur.word);
+}
+function answer(btn){
+  const g=game;if(!g||g.lock)return;g.lock=1;
+  const ok=btn.dataset.ans===g.cur.ans;btn.classList.add(ok?'ok':'no');
+  if(!ok)document.querySelector('#sheet [data-ans="'+g.cur.ans+'"]')?.classList.add('ok');
+  else chime([660,880]);
+  g.res[g.i]=ok?'ok':'no';if(ok)g.ok++;g.i++;
+  setTimeout(()=>{g.lock=0;nextQ()},ok?600:1300);
+}
+function startReal(a){
+  const A=ACTS.find(x=>x.id===a);game={t:'real',a,n:0,left:(A.timer||0)*60};
+  let extra='';
+  if(A.count)extra='<button class="y big" id="jump" style="width:100%;min-height:120px;font-size:34px">Jump! <span id="jn">0</span> / '+A.count+'</button>';
+  if(A.timer)extra='<div class="timer"><div class="clock" id="bclock">'+A.timer+':00</div><button class="s big" id="bstart">Start the '+A.timer+' minute timer</button></div>';
+  open('<h2 id="sht">'+A.name+'</h2><div style="display:flex;gap:14px;align-items:center;margin:8px 0">'+ICON[a].replace('<svg','<svg width="80" height="80" style="flex:none"')+'<p style="font-size:20px;margin:0">'+esc(A.say)+' '+spk(A.say)+'</p></div>'+extra+'<p>When you’re done, tap the button. A grown-up will check and give you <b>'+S.set.min[a]+' minutes</b>.</p><div class="row"><button class="y big" id="did"'+(A.count||A.timer?' disabled':'')+'>I did it!</button></div>');
+  say(A.say);
+}
+function submitReal(){
+  const a=game.a;S.pending.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),a,t:Date.now()});save();render();
+  $('#sheet').innerHTML='<h2 id="sht">Great work!</h2><p style="font-size:22px">Now find a grown-up so they can check it. Your minutes come when they say yes!</p><div class="row"><button class="y big" id="nowpin">Grown-up is here</button><button class="g big" id="xbtn2">Later</button></div>';
+  say('Great work! Now find a grown-up so they can check it.');chime([523,784]);
+}
+function approve(id,ok){
+  const i=S.pending.findIndex(p=>p.id===id);if(i<0)return;const p=S.pending.splice(i,1)[0];
+  if(ok){const A=ACTS.find(a=>a.id===p.a);const room=UNL-day().earned;const m=Math.min(S.set.min[p.a],Math.max(0,room));if(m>0){addMins(m,p.a,A?.name);party();toast('Approved! +'+m+' minutes')}else toast('Approved, but today’s earning limit is reached.')}
+  save();render();
+}
+
+/* ---------- screen timer ---------- */
+function startTimer(m){if(S.bank<m)return;S.bank-=m;S.timer={ends:Date.now()+m*60000,m};day().log.push({a:'spend',m:-m,t:Date.now(),l:'Used screen time'});save();render();chime([784,659]);toast('Enjoy your '+m+' minutes!')}
+function stopTimer(done){
+  if(!S.timer)return;
+  if(!done){const back=Math.floor((S.timer.ends-Date.now())/60000);if(back>0){S.bank=Math.min(UNL,S.bank+back);day().log.push({a:'refund',m:back,t:Date.now(),l:'Saved unused minutes'})}}
+  S.timer=null;save();render();
+  if(done){open('<h2 id="sht">Time’s up!</h2><p style="font-size:24px">Screen time is finished. Time to switch off and go do something fun!</p><div class="row"><button class="y big" id="xbtn2">Okay!</button></div>');chime([784,659,523,392,523]);say('Time is up! Screen time is finished.')}
+}
+setInterval(()=>{
+  if(S.timer){if(Date.now()>=S.timer.ends)stopTimer(true);else{const c=$('#clock');if(c){const left=S.timer.ends-Date.now();c.textContent=Math.floor(left/60000)+':'+String(Math.floor(left%60000/1000)).padStart(2,'0')}}}
+  if(S.last!==today()){rollover();save();render()}
+},1000);
+
+/* ---------- events ---------- */
+let view='earn';
+function go(v){view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v!=='parent')unlocked=false;parent();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target.id==='ov'){close();return}
+  if(!b)return;
+  if(b.dataset.v)return go(b.dataset.v);
+  if(b.dataset.say!==undefined)return say(b.dataset.say);
+  if(b.id==='xbtn'||b.id==='xbtn2')return close();
+  if(b.dataset.a){const a=b.dataset.a,A=ACTS.find(x=>x.id===a);
+    if(A.kind==='app'){if($('#ov').hidden)open('');return startQuiz(a)}
+    return startReal(a)}
+  if(b.dataset.ans)return answer(b);
+  if(b.id==='jump'){game.n++;$('#jn').textContent=game.n;const need=ACTS.find(a=>a.id==='rope').count;if(game.n%5===0)chime([600+game.n*8]);if(game.n>=need){b.disabled=true;$('#did').disabled=false;say('Wow, '+need+' jumps!')}return}
+  if(b.id==='bstart'){b.disabled=true;const end=Date.now()+game.left*1000;clearInterval(bt);bt=setInterval(()=>{const l=Math.max(0,end-Date.now());const c=$('#bclock');if(!c){clearInterval(bt);return}c.textContent=Math.floor(l/60000)+':'+String(Math.floor(l%60000/1000)).padStart(2,'0');if(l<=0){clearInterval(bt);$('#did').disabled=false;chime();say('Time is up! Great playing!')}},500);return}
+  if(b.id==='did')return submitReal();
+  if(b.id==='nowpin'||b.id==='chk')return askPin(()=>{unlocked=true;go('parent');unlocked=true;parent()},'A grown-up checks the activity.');
+  if(b.dataset.k!==undefined)return pinKey(b.dataset.k);
+  if(b.dataset.t)return startTimer(+b.dataset.t);
+  if(b.id==='tstop')return stopTimer(false);
+  if(b.id==='coke'){const d=day();if(d.coke>=COKE_LIMIT)return;const lost=drinkCoke();save();render();chime([392,330,262]);toast('Coke costs '+lost+' minutes. Drink water to win them back!'+(d.coke>=COKE_LIMIT?' That was your last Coke today.':''));return}
+  if(b.id==='water'){const d=day();if(d.water>=S.set.waterMax)return;d.water++;if(d.owed>0){const back=Math.min(d.owed,S.set.back);d.owed-=back;S.bank=Math.min(UNL,S.bank+back);d.log.push({a:'water',m:back,t:Date.now(),l:'Water won back Coke minutes'});save();render();party();toast('Water power! You won back '+back+' minutes!');say('Water power! You won back '+back+' minutes!');return}const room=UNL-d.earned;const m=Math.min(S.set.water,Math.max(0,room));if(m>0)addMins(m,'water','Glass of water');save();render();party();toast(m>0?'Water power! +'+m+' minutes':'Water power! (Today’s earning limit reached)');return}
+  if(b.id==='unlock')return askPin(()=>{unlocked=true;parent()},'Enter the 4 digit PIN.');
+  if(b.id==='lock'){unlocked=false;return parent()}
+  if(b.dataset.ok)return approve(b.dataset.ok,true);
+  if(b.dataset.no)return approve(b.dataset.no,false);
+  if(b.dataset.adj){const v=+b.dataset.adj;S.bank=Math.max(0,Math.min(UNL,S.bank+v));day().log.push({a:'adj',m:v,t:Date.now(),l:'Grown-up adjustment'});save();render();return}
+  if(b.id==='ucoke'){const d=day();if(d.coke>0){d.coke--;const back=Math.min(d.owed||0,S.set.pen);d.owed=(d.owed||0)-back;S.bank=Math.min(UNL,S.bank+back);d.log.push({a:'adj',m:back,t:Date.now(),l:'Coke undone by grown-up'})}save();render();return}
+  if(b.id==='pcoke'){const d=day();if(d.coke<COKE_LIMIT)drinkCoke();save();render();return}
+  if(b.id==='ssave'){
+    const n=id=>{const x=parseInt($('#s-'+id).value,10);return isNaN(x)?null:x};
+    const nm=$('#s-name').value.trim();if(nm)S.name=nm.slice(0,20);
+    ACTS.forEach(a=>{const v=n(a.id);if(v!==null)S.set.min[a.id]=Math.max(0,Math.min(60,v))});
+    [['water',0,10],['fizz',0,30],['open',0,240],['pen',0,120],['back',0,120],['waterMax',0,10]].forEach(([k,lo,hi])=>{const v=n(k);if(v!==null)S.set[k]=Math.max(lo,Math.min(hi,v))});
+    const pin=$('#s-pin').value.trim();
+    if(pin&&!/^\d{4}$/.test(pin)){toast('The PIN needs exactly 4 numbers.');return}
+    if(pin)S.pin=pin;
+    save();render();toast('Rules saved');return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close()});
+
+/* ---------- boot ---------- */
+function start(d){
+  if(d&&d.v)S=merge(d);
+  rollover();save();render();
+  window.claude?.hot?.snapshot?.(()=>S);
+  connect();
+}
+async function connect(){
+  if(!window.claude?.use){tts=null;document.querySelectorAll('.spk').forEach(b=>b.hidden=true);return}
+  claude.use('tts').then(t=>{tts=t;if(!t)document.querySelectorAll('.spk').forEach(b=>b.hidden=true)}).catch(()=>{tts=null});
+  try{
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;docRef=db.doc('data/users/'+id+'/state');
+    const timeout=new Promise((_,rej)=>setTimeout(()=>rej('t'),10000));
+    const snap=await Promise.race([docRef.get(),timeout]);
+    if(snap.exists){const r=snap.data();if(r&&(r.u||0)>(S.u||0)){S=merge(r);rollover();try{localStorage.setItem('startime',JSON.stringify(S))}catch(e){}render()}}
+    else if(snap.metadata?.fromCache)return;
+    dbReady=true;dirty=true;flush();
+  }catch(e){}
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
